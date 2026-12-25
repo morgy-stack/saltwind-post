@@ -1,13 +1,13 @@
 // Starts Saltwind Post: builds the isles, wires the screens together and runs the frame loop.
 import * as THREE from '../vendor/three.module.min.js';
-import { OpenWorld } from './openWorld.js';
 import { CourierGame } from './courierGame.js';
+import { MapScreen } from './mapScreen.js';
+import { Minimap } from './minimap.js';
+import { OpenWorld } from './openWorld.js';
 import { CameraRig } from './cameraRig.js';
 import { InputControls } from './inputControls.js';
 import { Hud } from './hud.js';
 import { MapPainter } from './mapPainter.js';
-import { MapScreen } from './mapScreen.js';
-import { Minimap } from './minimap.js';
 import { OfficeScreens } from './officeScreens.js';
 import { AudioSynth } from './audioSynth.js';
 import { forgetRound, loadRound } from './saveState.js';

@@ -32,14 +32,14 @@ function rideAt(game, x, z, yaw, speed, steer) {
   Object.assign(scooter, { speed, steer });
   scooter.syncMesh(SHOT_TIME, 0.016);
   for (let puff = 0; puff < 9; puff += 1) {
-    game.world.dust.puff(x - Math.sin(yaw) * (2 + puff * 0.9) + (puff % 3 - 1) * 0.5, scooter.position.y + 0.3 + puff * 0.06, z - Math.cos(yaw) * (2 + puff * 0.9), 0.2 + puff * 0.035, '#fbeed0');
+    game.world.dust.puff(x - Math.sin(yaw) * (2 + puff * 0.9) + (puff % 3 - 1) * 0.5, scooter.position.y + 0.3 + puff * 0.06, z - Math.cos(yaw) * (2 + puff * 0.9), 0.16 + puff * 0.025, '#fbeed0');
     game.world.dust.update(0.03);
   }
 }
 
 function aimCamera(game, { yaw, pitch, distance, height, fov, focus = game.travel.position }) {
   const rig = game.cameraRig;
-  rig.focus.copy(focus);
+  rig.focus.set(focus.x, focus.y, focus.z);
   Object.assign(rig, { yaw, pitch, distance });
   rig.camera.fov = fov;
   rig.place(height);
@@ -49,9 +49,10 @@ const SCENES = {
   cover(game) {
     beginAt(game, { hour: 16.3, found: ['post', 'lighthouse', 'ember', 'oak', 'shoal', 'southcliff', 'sandbar', 'stack'], coins: 185 });
     trackJob(game, 'post', 'windmill', 'standard', 0.72);
-    rideAt(game, -23.6, 246, 2.76, 16.4, 0.3);
+    rideAt(game, -28.1, 243.6, 2.72, 16.4, -0.25);
     game.replan();
-    aimCamera(game, { yaw: 2.98, pitch: 0.14, distance: 7.4, height: 2.75, fov: 67 });
+    const { x, y, z } = game.travel.position;
+    aimCamera(game, { yaw: 2.98, pitch: 0.17, distance: 7.6, height: 2.7, fov: 66, focus: { x: x + 1.7, y, z: z + 0.3 } });
   },
   map(game) {
     beginAt(game, { hour: 15, found: ['post', 'lighthouse', 'ember', 'arch', 'windmill', 'shoal', 'baths', 'heather', 'southcliff', 'sandbar', 'stack'], coins: 185, partial: true });
