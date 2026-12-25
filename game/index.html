@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saltwind Post</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="world" aria-label="Saltwind Post: an open world delivery game. Walk, ride or sail between the islands and deliver the post."></canvas>
+
+<div id="hud" hidden>
+  <section class="task" data-hud="task">
+    <div class="flap"></div>
+    <em data-hud="taskKind"></em><h2 data-hud="taskItem"></h2><p data-hud="taskTo"></p>
+    <div class="figures"><b data-hud="taskDistance"></b><b data-hud="taskClock"></b></div>
+    <div class="bar"><i data-hud="taskBar"></i></div>
+    <small data-hud="taskRoute"></small><small class="condition" data-hud="taskCondition"></small>
+  </section>
+  <canvas class="compass" data-hud="compass" width="1040" height="130"></canvas>
+  <section class="purse"><div><i class="coin"></i><b data-hud="coins"></b></div><div><i class="stamp"></i><b data-hud="stamps"></b></div></section>
+  <section class="toast" data-hud="toast" role="status" hidden><canvas data-hud="toastIcon" width="150" height="150"></canvas><div><b data-hud="toastTitle"></b><span data-hud="toastDetail"></span></div></section>
+  <div class="prompt" data-hud="prompt" hidden></div>
+  <section class="travel"><div class="dial"><b data-hud="speed">0</b><span>km/h</span></div><div><b data-hud="travel"></b><span data-hud="surface"></span><div class="bar"><i data-hud="stamina"></i></div></div></section>
+  <div class="chart"><canvas id="minimap"></canvas><span><kbd>M</kbd> Map</span></div>
+  <div class="wordmark">Saltwind Post</div>
+</div>
+
+<div id="map" class="screen" hidden><canvas></canvas><aside class="map-panel"></aside></div>
+<div id="paper" class="screen" hidden></div>
+
+<div id="pause" class="screen" hidden><div class="sheet"><h2>Paused</h2>
+  <dl class="keys"><dt>W A S D</dt><dd>Walk, ride, sail</dd><dt>Shift</dt><dd>Sprint</dd><dt>Space</dt><dd>Jump or brake</dd><dt>Drag, Q E</dt><dd>Look around</dd><dt>F</dt><dd>Scooter or boat</dd><dt>H</dt><dd>Whistle for the scooter</dd><dt>T</dt><dd>Post box: jobs, upgrades</dd><dt>R</dt><dd>Swap road and shortcut</dd><dt>M</dt><dd>Map, fast travel</dd><dt>B</dt><dd>Stamp book</dd><dt>Tab</dt><dd>Next parcel</dd><dt>N</dt><dd>Sound</dd></dl>
+  <button id="resume" class="next">Back to the round <kbd>Esc</kbd></button></div></div>
+
+<div id="title" class="screen">
+  <h1><span>Saltwind</span><span>Post</span></h1>
+  <p>Six islands. One scooter. Everyone is waiting for a letter.</p>
+  <button id="continue" hidden>Carry on</button><button id="start">New round</button>
+  <footer><span><kbd>W A S D</kbd> move</span><span><kbd>Shift</kbd> sprint</span><span><kbd>F</kbd> ride</span><span><kbd>M</kbd> map</span><span><kbd>R</kbd> swap route</span><span><kbd>Drag</kbd> look</span></footer>
+</div>
+<div id="loading">Raising the islands</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
