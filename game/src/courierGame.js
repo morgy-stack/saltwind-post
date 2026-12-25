@@ -228,10 +228,17 @@ export class CourierGame {
     if (controls.wasPressed('KeyF') && this.travel.toggle()) this.audio.click();
     if (controls.wasPressed('KeyR')) this.swapRoute();
     if (controls.wasPressed('Tab')) { this.jobs.trackNext(); this.replan(); }
-    if (controls.wasPressed('KeyH') && this.travel.mode === 'foot') { this.audio.hornCall(); this.hud.toast('Scooter called', `Waiting on the road, ${formatDistance(this.travel.callScooter())} away.`, null, 3); }
+    if (controls.wasPressed('KeyH') && this.travel.mode === 'foot') this.whistle();
     if (controls.wasPressed('KeyB')) { this.mode = 'paper'; this.screens.showStampBook({ discovery: this.discovery, onClose: () => this.closePaper() }); }
     const place = this.nearbyPlace();
     if (place && controls.wasPressed('KeyT')) this.openPostBox(place);
+  }
+
+  whistle() {
+    const away = this.travel.callScooter();
+    this.audio.hornCall();
+    if (away < 8) this.hud.toast('Your scooter is right here', 'Press F to climb on.', null, 3);
+    else this.hud.toast('Scooter called', `Waiting on the road, ${formatDistance(away)} away.`, null, 3);
   }
 
   swapRoute() {

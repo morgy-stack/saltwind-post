@@ -78,6 +78,26 @@ await Promise.all([
     const peak = await page.evaluate(() => { const g = saltwind; g.jobs.active = [g.jobs.createJob('post', 'ember', 'standard')]; stand({ x: 60, z: 80 }); return pilot(200, (game) => game.mode === 'paper'); });
     check('Rim Trail reaches Ember Peak', peak.mode === 'paper', JSON.stringify(peak));
   }),
+  play('window sizes', async (page) => {
+    const toasts = [['Good morning, Wren!', 'Mira needs her seeds. Follow the pink route.', 'windmill'], ['Landmark found: Gullwatch Lighthouse', 'Fast travel unlocked. New stamp, +15 coins.', 'lighthouse'], ['Gullwatch Lighthouse', 'The post coach dropped you off. An hour has passed.', 'lighthouse'], ['Road route', 'Hollow Causeway + Harbour Road, 1.2 km', null]];
+    for (const [width, height] of [[960, 540], [1280, 720], [1366, 768], [1920, 1080]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForFunction((wide) => innerWidth === wide && document.getElementById('world').width >= wide * 0.5, width);
+      const collisions = await page.evaluate((list) => list.flatMap(([title, detail, icon]) => {
+        saltwind.hud.toast(title, detail, icon, 60);
+        const toast = document.querySelector('.toast'), box = toast.getBoundingClientRect(), text = toast.querySelector('div');
+        for (const animation of toast.getAnimations()) animation.finish();
+        const at = toast.getBoundingClientRect(), hits = ['.travel', '.chart', '.task', '.purse', '.compass'].filter((name) => { const other = document.querySelector(name).getBoundingClientRect(); return at.left < other.right && at.right > other.left && at.top < other.bottom && at.bottom > other.top; });
+        if (at.left < 0 || at.right > innerWidth || text.scrollWidth > text.clientWidth + 1 || !box.width) hits.push('cut off');
+        return hits.map((name) => `${title} / ${name}`);
+      }), toasts);
+      check(`toasts keep clear at ${width}x${height}`, !collisions.length, collisions.join(', '));
+    }
+    const beside = await page.evaluate(() => { const g = saltwind, { scooter, player } = g.world; player.placeAt(scooter.position.x - 2.5, scooter.position.z, 0); g.whistle(); const near = document.querySelector('.toast').innerText; player.placeAt(-70, 230, 0); g.whistle(); return { near, far: document.querySelector('.toast').innerText }; });
+    check('whistle wording near and far', /right here/.test(beside.near) && /[1-9]\d* m away/.test(beside.far), JSON.stringify(beside));
+    await page.setViewportSize({ width: 960, height: 540 });
+    if (process.env.PLAYTEST_SHOTS) { await page.evaluate(() => saltwind.hud.toast('Good morning, Wren!', 'Mira needs her seeds. Follow the pink route.', 'windmill', 60)); await page.waitForTimeout(900); await page.screenshot({ path: `${process.env.PLAYTEST_SHOTS}/small.png` }); }
+  }),
   play('screens and boat', async (page) => {
     await press(page, 'm', () => window.saltwind.mode === 'map');
     check('map opens', await page.locator('.map-panel h1').isVisible());

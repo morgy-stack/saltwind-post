@@ -52,9 +52,11 @@ export class TravelModes {
     return Boolean(near);
   }
 
-  /** Whistle, and the scooter is waiting on the nearest road. */
+  /** Whistle, and the scooter is waiting on the nearest road. One already within reach stays put (distance 0). */
   callScooter() {
-    const { roads, scooter, player } = this.world, { point, next } = roads.closestRoadPoint(player.position.x, player.position.z);
+    const { roads, scooter, player } = this.world;
+    if (this.nearbyVehicle() === 'scooter') return 0;
+    const { point, next } = roads.closestRoadPoint(player.position.x, player.position.z);
     scooter.placeAt(point.x, point.z, Math.atan2(next.x - point.x, next.z - point.z));
     return Math.hypot(point.x - player.position.x, point.z - player.position.z);
   }

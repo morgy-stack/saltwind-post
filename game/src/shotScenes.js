@@ -2,6 +2,8 @@
 import { DiscoveryLog } from './discoveryLog.js';
 
 const SHOT_TIME = 41.3;
+/** The cover and the map show the same moment of one round, so they share its finds. */
+const FOUND_SO_FAR = ['post', 'lighthouse', 'ember', 'arch', 'windmill', 'shoal', 'baths', 'heather', 'southcliff', 'sandbar', 'stack'];
 
 function beginAt(game, { hour, found, coins, delivered = 3, partial = false }) {
   localStorage.clear();
@@ -47,7 +49,7 @@ function aimCamera(game, { yaw, pitch, distance, height, fov, focus = game.trave
 
 const SCENES = {
   cover(game) {
-    beginAt(game, { hour: 16.3, found: ['post', 'lighthouse', 'ember', 'oak', 'shoal', 'southcliff', 'sandbar', 'stack'], coins: 185 });
+    beginAt(game, { hour: 16.3, found: FOUND_SO_FAR, coins: 185 });
     trackJob(game, 'post', 'windmill', 'standard', 0.72);
     rideAt(game, -28.1, 243.6, 2.72, 16.4, -0.25);
     game.replan();
@@ -55,7 +57,7 @@ const SCENES = {
     aimCamera(game, { yaw: 2.98, pitch: 0.17, distance: 7.6, height: 2.7, fov: 66, focus: { x: x + 1.7, y, z: z + 0.3 } });
   },
   map(game) {
-    beginAt(game, { hour: 15, found: ['post', 'lighthouse', 'ember', 'arch', 'windmill', 'shoal', 'baths', 'heather', 'southcliff', 'sandbar', 'stack'], coins: 185, partial: true });
+    beginAt(game, { hour: 15, found: FOUND_SO_FAR, coins: 185, partial: true });
     for (const [x, z] of [[-40, 240], [10, 100], [60, 60], [130, -50], [-60, -190], [-110, -280], [100, 290], [160, 230], [210, -90], [300, 60], [320, -40], [-90, 0], [-20, -130], [90, -130], [-230, -290], [-280, -210], [-240, 200], [230, 110], [-150, -60]]) game.discovery.revealAround(x, z, 92);
     trackJob(game, 'post', 'oak', 'express', 0.7);
     for (const [x, z] of [[-40, 420], [30, 370]]) game.discovery.revealAround(x, z, 80);

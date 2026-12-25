@@ -29,7 +29,7 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 .purse div { display: flex; align-items: center; gap: 10px; background: var(--navy); color: #fff; padding: 5px 17px 5px 8px; border-radius: 40px; font-size: 27px; font-weight: 900; box-shadow: var(--shade); }
 .coin { width: 34px; height: 34px; border-radius: 50%; background: var(--gold); border: 5px solid #f09a1c; }
 .stamp { width: 29px; height: 34px; margin: 0 2px; background: linear-gradient(#59b8e8 55%, var(--red) 55%); border: 4px dotted #fff; outline: 2px solid #fff; outline-offset: -4px; }
-.toast { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); margin-left: 26px; width: max-content; max-width: 660px; display: flex; align-items: center; gap: 14px; padding: 10px 26px 10px 14px; background: var(--red); color: #fff; border-radius: 16px; border: 4px solid #fff; box-shadow: var(--shade); animation: arrive .45s cubic-bezier(.2, 1.4, .4, 1); }
+.toast { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); margin-left: 26px; width: max-content; max-width: 640px; display: flex; align-items: center; gap: 14px; padding: 10px 26px 10px 14px; background: var(--red); color: #fff; border-radius: 16px; border: 4px solid #fff; box-shadow: var(--shade); animation: arrive .45s cubic-bezier(.2, 1.4, .4, 1); }
 .toast canvas { width: 76px; height: 76px; border-radius: 50%; background: var(--cream); flex: none; }
 .toast b { display: block; font-size: 27px; line-height: 1.12; font-weight: 900; }
 .toast span { font-size: 18px; }
@@ -136,4 +136,3 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 #title button:hover { transform: translateY(-2px); }
 #title footer { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 16px; font-size: 17px; }
 #loading { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: linear-gradient(#59b8e8, #ffe3a8); font-size: 32px; font-weight: 900; }
-@media (max-width: 1100px) { .compass { display: none; } }

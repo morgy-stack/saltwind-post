@@ -35,6 +35,8 @@ function createGame({ silent }) {
 function fitWindow(renderer, game) {
   renderer.setSize(innerWidth, innerHeight, false);
   game.cameraRig.resize(innerWidth, innerHeight);
+  // The display is laid out for 1280 by 720; smaller windows shrink it whole, so its parts never collide.
+  element('hud').style.zoom = Math.min(1, innerWidth / 1280, innerHeight / 720);
 }
 
 function drawFrame(renderer, game, dt) {
