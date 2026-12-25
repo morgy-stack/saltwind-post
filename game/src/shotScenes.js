@@ -51,23 +51,25 @@ const SCENES = {
     trackJob(game, 'post', 'windmill', 'standard', 0.72);
     rideAt(game, -23.6, 246, 2.76, 16.4, 0.3);
     game.replan();
-    aimCamera(game, { yaw: 2.98, pitch: 0.13, distance: 8.6, height: 2.9, fov: 60 });
+    aimCamera(game, { yaw: 2.98, pitch: 0.14, distance: 7.4, height: 2.75, fov: 67 });
   },
   map(game) {
     beginAt(game, { hour: 15, found: ['post', 'lighthouse', 'ember', 'arch', 'windmill', 'shoal', 'baths', 'heather', 'southcliff', 'sandbar', 'stack'], coins: 185, partial: true });
     for (const [x, z] of [[-40, 240], [10, 100], [60, 60], [130, -50], [-60, -190], [-110, -280], [100, 290], [160, 230], [210, -90], [300, 60], [320, -40], [-90, 0], [-20, -130], [90, -130], [-230, -290], [-280, -210], [-240, 200], [230, 110], [-150, -60]]) game.discovery.revealAround(x, z, 92);
     trackJob(game, 'post', 'oak', 'express', 0.7);
-    rideAt(game, -39, 306, 3.1, 12, 0);
+    for (const [x, z] of [[-40, 420], [30, 370]]) game.discovery.revealAround(x, z, 80);
+    game.world.player.placeAt(-96, 312, -2);
     game.toggleMap();
   },
   foot(game) {
     beginAt(game, { hour: 16.6, found: ['post', 'lighthouse', 'windmill', 'ember', 'camp', 'shoal', 'sandbar', 'southcliff'], coins: 240 });
     trackJob(game, 'post', 'oak', 'express', 0.4);
     const { player } = game.world;
-    player.placeAt(-306.6, -170, -0.385);
+    player.placeAt(-310.7, -159.6, -0.385);
     player.velocity.set(-2.6, 0, 6.5);
     player.stride = 1.1;
     player.syncMesh(SHOT_TIME);
+    game.preferShortcut = true;
     game.replan();
     aimCamera(game, { yaw: -0.3, pitch: 0.2, distance: 6.6, height: 2.7, fov: 62 });
     game.checkDiscovery();
@@ -75,6 +77,7 @@ const SCENES = {
   deliver(game) {
     beginAt(game, { hour: 16.4, found: ['post', 'lighthouse', 'windmill', 'ember', 'arch', 'shoal', 'sandbar', 'southcliff', 'kilntip', 'ashcove'], coins: 212 });
     const job = trackJob(game, 'post', 'windmill', 'standard', 0.46);
+    job.onWheels = true;
     rideAt(game, 290, -144, 2.4, 0, 0);
     game.travel.leave();
     game.world.player.placeAt(284.4, -144.6, 2.7);

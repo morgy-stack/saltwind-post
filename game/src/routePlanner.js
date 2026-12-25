@@ -3,8 +3,8 @@
 import { PLACES, ROPE_BRIDGES } from './islandLayout.js';
 
 const SPEED = {
-  road: { road: 17, path: 6, bridge: 0, shoal: 0 },
-  shortcut: { road: 7.4, path: 7.4, bridge: 7, shoal: 3 },
+  road: { road: 14, path: 6, bridge: 0, shoal: 0 },
+  shortcut: { road: 8, path: 8, bridge: 8, shoal: 5 },
 };
 const NAMES = { road: 'Road route', shortcut: 'Foot shortcut' };
 
@@ -12,7 +12,7 @@ export class RoutePlanner {
   constructor(roads) {
     this.nodes = [];
     for (const way of roads.ways) this.addLine(way.samples.filter((_, index) => index % 2 === 0 || index === way.samples.length - 1), way.kind, way.id, way.closed);
-    for (const bridge of ROPE_BRIDGES) this.addLine([bridge.from, bridge.to].map(([x, z]) => ({ x, z })), 'bridge', bridge.id);
+    for (const bridge of ROPE_BRIDGES) this.addLine(spacedPoints([bridge.from, bridge.to].map(([x, z]) => ({ x, z })), 6), 'bridge', bridge.id);
     this.joinEnds();
     this.stops = new Map(PLACES.map((place) => [place.id, this.addStop(place.stop)]));
   }
@@ -44,7 +44,7 @@ export class RoutePlanner {
       const nearest = new Map();
       this.nodes.forEach((other, otherIndex) => {
         const away = Math.hypot(node.x - other.x, node.z - other.z);
-        if (other.way !== node.way && away < 16 && away < (nearest.get(other.way)?.away ?? Infinity)) nearest.set(other.way, { otherIndex, away });
+        if (other.way !== node.way && away < 19 && away < (nearest.get(other.way)?.away ?? Infinity)) nearest.set(other.way, { otherIndex, away });
       });
       for (const { otherIndex } of nearest.values()) this.link(index, otherIndex, 'road', node.way);
     });
@@ -68,17 +68,19 @@ export class RoutePlanner {
     const away = this.nodes.map((node) => Math.hypot(node.x - from.x, node.z - from.z));
     const nearest = Math.min(...away);
     away.forEach((distance, index) => { if (distance < nearest + 14) cost[index] = distance / 5; });
+    const waiting = new CheapestFirst();
+    cost.forEach((start, index) => { if (start < Infinity) waiting.push(index, start); });
     for (;;) {
-      let current = -1;
-      for (let index = 0; index < count; index += 1) if (!done[index] && cost[index] < Infinity && (current < 0 || cost[index] < cost[current])) current = index;
+      const current = waiting.pop();
       if (current < 0) return null;
       if (current === goal) break;
+      if (done[current]) continue;
       done[current] = 1;
       for (const link of this.nodes[current].links) {
         const speed = speeds[link.kind];
         if (!speed) continue;
         const total = cost[current] + (link.length / speed) * (1 + link.climb * 2.2);
-        if (total < cost[link.to]) { cost[link.to] = total; cameFrom[link.to] = current; }
+        if (total < cost[link.to]) { cost[link.to] = total; cameFrom[link.to] = current; waiting.push(link.to, total); }
       }
     }
     return this.describe(from, goal, cameFrom, cost[goal], mode);
@@ -96,6 +98,34 @@ export class RoutePlanner {
     }
     const via = [...along].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([way]) => way).join(' + ');
     return { points, length, seconds, via, mode, name: NAMES[mode] };
+  }
+}
+
+/** A binary heap of nodes, cheapest on top. */
+class CheapestFirst {
+  constructor() { this.items = []; }
+
+  push(node, cost) {
+    const { items } = this;
+    let at = items.push({ node, cost }) - 1;
+    for (let above = (at - 1) >> 1; at > 0 && items[above].cost > items[at].cost; above = (at - 1) >> 1) { [items[above], items[at]] = [items[at], items[above]]; at = above; }
+  }
+
+  pop() {
+    const { items } = this;
+    if (!items.length) return -1;
+    const { node } = items[0], last = items.pop();
+    if (items.length) {
+      items[0] = last;
+      for (let at = 0; ;) {
+        let least = at;
+        for (const below of [at * 2 + 1, at * 2 + 2]) if (below < items.length && items[below].cost < items[least].cost) least = below;
+        if (least === at) break;
+        [items[least], items[at]] = [items[at], items[least]];
+        at = least;
+      }
+    }
+    return node;
   }
 }
 

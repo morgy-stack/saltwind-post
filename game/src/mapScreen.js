@@ -38,12 +38,24 @@ export class MapScreen {
     this.painter.drawPlaces(pen, this.at, discovery, { size: 74 * unit, labels: 21 * unit });
     for (const island of ISLANDS) {
       if (!discovery.isExplored(island.x, island.z)) continue;
-      const offset = { harbour: [75, -12], ember: [0, 88], gull: [62, 68], barley: [46, 42], hollow: [10, -78], kiln: [30, 62] }[island.id], [x, y] = this.at(island.x + offset[0], island.z + offset[1]);
+      const offset = { harbour: [75, -12], ember: [0, 88], gull: [62, 68], barley: [46, 42], hollow: [10, -78], kiln: [46, 84] }[island.id], [x, y] = this.at(island.x + offset[0], island.z + offset[1]);
       pen.save(); pen.globalAlpha = 0.78; pen.letterSpacing = `${3 * unit}px`; drawLabel(pen, island.name.toUpperCase(), x, y, 14 * unit, false); pen.restore();
     }
+    for (const plan of [alternative, route]) if (plan) this.tagRoute(pen, plan, unit);
     if (job) this.painter.drawGoal(pen, ...this.at(findPlace(job.to).stop.x, findPlace(job.to).stop.z), 22 * unit);
     this.painter.drawTraveller(pen, ...this.at(traveller.x, traveller.z), traveller.yaw, 19 * unit);
     drawCompassRose(pen, 74 * unit, height - 80 * unit, 48 * unit);
+  }
+
+  /** A little time tag riding on the middle of each route. */
+  tagRoute(pen, plan, unit) {
+    const middle = plan.points[Math.floor(plan.points.length * 0.62)], [x, y] = this.at(middle.x, middle.z), text = `${plan.mode === 'road' ? 'Road' : 'Foot'} ${formatClock(plan.seconds)}`;
+    pen.font = `900 ${19 * unit}px "Trebuchet MS", sans-serif`;
+    const wide = pen.measureText(text).width + 22 * unit;
+    pen.fillStyle = plan.mode === 'road' ? '#d3135f' : '#17304f';
+    pen.strokeStyle = '#ffffff'; pen.lineWidth = 4 * unit;
+    pen.beginPath(); pen.roundRect(x - wide / 2, y - 15 * unit, wide, 30 * unit, 9 * unit); pen.stroke(); pen.fill();
+    pen.fillStyle = '#ffffff'; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.fillText(text, x, y + unit);
   }
 
   fillPanel({ discovery, route, alternative, job, coins }) {

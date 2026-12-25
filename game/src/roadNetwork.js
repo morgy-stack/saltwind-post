@@ -128,8 +128,8 @@ export function ribbon(samples, bands, height) {
   for (let index = 1; index < samples.length; index += 1) {
     for (const [left, right, color] of bands) {
       const isDash = right - left < 0.5;
-      if (isDash && index % 3 === 0) continue;
-      tint.set(color).multiplyScalar(isDash ? 1 : 0.96 + ((index * 7) % 5) * 0.016);
+      const isGap = isDash && index % 3 === 0;
+      tint.set(isGap ? bands[1][2] : color).multiplyScalar(isDash && !isGap ? 1 : 0.96 + ((index * 7) % 5) * 0.016);
       const a = corner(index - 1, left), b = corner(index - 1, right), c = corner(index, left), d = corner(index, right);
       positions.push(...a, ...b, ...c, ...b, ...d, ...c);
       for (let vertex = 0; vertex < 6; vertex += 1) colors.push(tint.r, tint.g, tint.b);

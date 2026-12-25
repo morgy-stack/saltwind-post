@@ -62,11 +62,25 @@ export class MapPainter {
     pen.fillRect(0, 0, width, height);
     const [left, top] = at(-WORLD_HALF, -WORLD_HALF);
     pen.drawImage(this.base, left, top, WORLD_HALF * 2 * scale, WORLD_HALF * 2 * scale);
+    if (view.fog) this.drawWaves(pen, at, scale);
     this.drawWays(pen, at, view.lineScale ?? 1);
     if (view.fog) this.drawFog(pen, at, scale, view.fog);
     if (view.alternative) this.drawRoute(pen, at, view.alternative, view.lineScale ?? 1, true);
     if (view.route) this.drawRoute(pen, at, view.route, view.lineScale ?? 1, false);
     return at;
+  }
+
+  /** Inked wavelets scattered over the open sea. */
+  drawWaves(pen, at, scale) {
+    pen.strokeStyle = 'rgba(255,255,255,.5)'; pen.lineWidth = 2.6 * scale; pen.lineCap = 'round';
+    for (let row = -11; row <= 11; row += 1) {
+      for (let column = -13; column <= 13; column += 1) {
+        const x = column * 50 + (row % 2) * 25 + valueNoise(column * 3.3, row * 2.1) * 26, z = row * 46 + valueNoise(row * 1.9, column * 4.7) * 24;
+        if (Math.abs(x) < WORLD_HALF && this.terrain.heightAt(x, z) > -11 || valueNoise(row * 5.3, column * 7.7) < 0.45) continue;
+        const [px, py] = at(x, z), w = 8 * scale;
+        pen.beginPath(); pen.moveTo(px - w * 2, py); pen.quadraticCurveTo(px - w, py - w, px, py); pen.quadraticCurveTo(px + w, py - w, px + w * 2, py); pen.stroke();
+      }
+    }
   }
 
   drawWays(pen, at, lineScale) {

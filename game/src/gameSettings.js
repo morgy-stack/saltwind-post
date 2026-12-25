@@ -6,8 +6,8 @@ export const ROAD_HALF_WIDTH = 4.2;
 export const PATH_HALF_WIDTH = 1.5;
 export const CAUSEWAY_HEIGHT = 2.6;
 
-export const WALK = { walk: 4.4, run: 8.2, wade: 3, swim: 2.2, jump: 8.4, gravity: 24, stamina: 9 };
-export const SCOOTER = { topSpeed: 21, offRoadSpeed: 8.5, accel: 9, brake: 20, turn: 1.9 };
+export const WALK = { walk: 4.4, run: 9.2, wade: 5, swim: 2.2, jump: 8.4, gravity: 24, stamina: 9 };
+export const SCOOTER = { topSpeed: 17.5, offRoadSpeed: 8.5, accel: 9, brake: 20, turn: 1.9 };
 export const BOAT = { topSpeed: 15, accel: 4, turn: 1.1 };
 
 export const INK = {

@@ -64,6 +64,8 @@ const MIX = {
 function growthAllowed(terrain, roads, x, z, tall) {
   const height = terrain.heightAt(x, z);
   if (height < 2.3 || terrain.slopeAt(x, z).steepness > 0.55) return false;
+  // The harbour's north shore is open heath, so the first ride out sees every landmark at once.
+  if (tall && z < 278 && z > 170 && x > -150 && x < 118) return false;
   const cell = Math.round((z + WORLD_HALF) / CELL) * GRID + Math.round((x + WORLD_HALF) / CELL);
   if (roads.roadDistance[cell] < (tall ? 11 : 6.6) || roads.pathDistance[cell] < (tall ? 6 : 3)) return false;
   if (Math.hypot(x - VOLCANO.x, z - VOLCANO.z) < VOLCANO.radius - (tall ? 6 : 24)) return false;

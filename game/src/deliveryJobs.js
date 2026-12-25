@@ -42,7 +42,7 @@ export class DeliveryJobs {
     const from = findPlace(fromId), road = this.planner.plan(from.stop, toId, 'road'), shortcut = this.planner.plan(from.stop, toId, 'shortcut');
     const best = Math.min(road?.seconds ?? Infinity, shortcut?.seconds ?? Infinity), length = (road ?? shortcut).length;
     const seconds = Math.round((kind === 'express' ? best * 1.25 + 25 : best * 1.9 + 50) / 5) * 5;
-    return { kind, from: fromId, to: toId, item: GOODS[toId], recipient: RECIPIENTS[toId].name, length, seconds, remaining: seconds, condition: 1, pay: Math.round((14 + length * 0.028) * JOB_KINDS[kind].pay) };
+    return { kind, from: fromId, to: toId, item: GOODS[toId], recipient: RECIPIENTS[toId].name, length, seconds, remaining: seconds, condition: 1, onWheels: false, pay: Math.round((14 + length * 0.028) * JOB_KINDS[kind].pay) };
   }
 
   /** Three different letters waiting at a post box; the choice changes after every delivery. */
@@ -65,7 +65,12 @@ export class DeliveryJobs {
 
   trackNext() { if (this.active.length) this.tracked = (this.tracked + 1) % this.active.length; }
 
-  update(dt) { for (const job of this.active) job.remaining -= dt; }
+  update(dt, isRiding) {
+    for (const job of this.active) {
+      job.remaining -= dt;
+      job.onWheels ||= isRiding;
+    }
+  }
 
   /** Knocks only matter to fragile parcels. Returns true when something was hurt. */
   knock(force) {
@@ -86,10 +91,12 @@ export class DeliveryJobs {
   complete(job) {
     const onTime = job.remaining > 0, fee = Math.round(job.pay * job.condition);
     const bonus = onTime ? Math.round(job.pay * 0.4) : 0, tip = onTime ? Math.round(job.pay * 0.6 * clamp(job.remaining / job.seconds, 0, 1)) : 0;
+    // Leave the scooter behind for the whole trip and the islanders pay extra for the effort.
+    const walker = job.onWheels ? 0 : Math.round(job.pay * 0.35);
     this.active.splice(this.active.indexOf(job), 1);
     this.tracked = 0;
     this.delivered += 1;
-    this.coins += fee + bonus + tip;
-    return { job, onTime, fee, bonus, tip, total: fee + bonus + tip, used: job.seconds - job.remaining };
+    this.coins += fee + bonus + tip + walker;
+    return { job, onTime, fee, bonus, tip, walker, total: fee + bonus + tip + walker, used: job.seconds - job.remaining };
   }
 }

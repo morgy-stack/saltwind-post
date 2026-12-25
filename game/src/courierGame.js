@@ -44,7 +44,7 @@ export class CourierGame {
   begin(saved) {
     this.audio.wake();
     if (saved) {
-      restoreRound(saved, this);
+      restoreRound(saved, { ...this, sky: this.world.sky });
       this.travel.jumpTo(saved.at[0], saved.at[1], 0);
       this.cameraRig.snapTo(this.world.player.position, 0);
     } else {
@@ -95,7 +95,7 @@ export class CourierGame {
     travel.update(dt, controls, this.cameraRig.yaw, this.time);
     this.cameraRig.update(dt, controls, { position: travel.position, yaw: travel.yaw, speed: travel.speed, travel: travel.mode });
     sky.setHour(sky.hour + dt / SECONDS_PER_HOUR);
-    this.jobs.update(dt);
+    this.jobs.update(dt, travel.mode === 'scooter' && Math.abs(travel.speed) > 2);
     this.kickUpDust(dt, dust);
     if (travel.mode === 'scooter' && scooter.bump > 5) {
       this.audio.knock();
@@ -158,11 +158,11 @@ export class CourierGame {
     camera.focus.copy(position);
     camera.yaw = Math.atan2(place.x - position.x, place.z - position.z);
     camera.pitch = 0.05;
-    camera.distance = 11.5;
-    camera.camera.fov = 62;
+    camera.distance = 12.5;
+    camera.camera.fov = 68;
     camera.place(2);
     // Tip the view up toward the landmark's crown.
-    camera.camera.lookAt(position.x, position.y + (place.lookUp ?? 3.4) * 0.62, position.z);
+    camera.camera.lookAt(position.x, position.y + (place.lookUp ?? 3.4) * 0.8, position.z);
     this.shiftView(0.2);
   }
 

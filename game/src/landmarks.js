@@ -73,7 +73,7 @@ export function buildWindmill(ground) {
   kit.tube(12, 12.6, 3, 8, '#b08a5e', 0, 1, 0).tube(5.6, 9, 32, 8, '#fff2d2', 0, 18, 0);
   for (const y of [8, 19, 30]) kit.tube(8.9 - y * 0.1, 9.1 - y * 0.1, 0.9, 8, '#d08b1f', 0, y, 0);
   kit.ball(6.9, '#f0a92a', 0, 34.5, 0, { sy: 0.85 }).tube(0.2, 0.7, 5, 6, '#b46f12', 0, 42, 0).tube(1.1, 1.1, 6, 8, '#b46f12', 0, 34, 7, { rx: Math.PI / 2 });
-  kit.box(3, 5, 1, '#8a4b24', 0, 4.6, 8.2);
+  kit.box(3.4, 5.4, 1.8, '#8a4b24', 0, 5, 8.5).box(4.2, 0.5, 2.2, '#d08b1f', 0, 7.8, 8.6);
   for (const y of [14, 24]) kit.box(1.9, 2.6, 0.9, '#5fb9cf', 0, y, 8.9 - y * 0.1);
   for (const x of [-9, -12.5, 11]) kit.ball(1.9, '#d9b45c', x, 1.6, 10, { sy: 0.9 });
   group.add(kit.mesh());

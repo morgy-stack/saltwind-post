@@ -91,14 +91,14 @@ function runLoop(renderer, game) {
 function boot() {
   const shot = new URLSearchParams(location.search).get('shot'), renderer = createRenderer(), game = createGame({ silent: Boolean(shot) });
   fitWindow(renderer, game);
-  addEventListener('resize', () => { fitWindow(renderer, game); if (game.mode === 'map') game.mapScreen.show(game.chartState()); });
+  addEventListener('resize', () => { fitWindow(renderer, game); if (game.mode === 'map') game.mapScreen.show(game.chartState()); if (shot) drawFrame(renderer, game, 0); });
   element('loading').remove();
   window.saltwind = game;
   if (shot) {
     element('title').hidden = true;
     document.body.classList.add('still');
     stageShot(game, shot);
-    drawFrame(renderer, game, 0.0001);
+    drawFrame(renderer, game, 0);
     document.title = 'shot ready';
     return;
   }
@@ -106,5 +106,6 @@ function boot() {
   runLoop(renderer, game);
 }
 
-// Let the loading card paint before the isles are raised from the sea.
-requestAnimationFrame(() => setTimeout(boot, 30));
+// Let the loading card paint before the isles are raised from the sea; a still has no card to wait for.
+if (new URLSearchParams(location.search).has('shot')) boot();
+else setTimeout(boot, 60);

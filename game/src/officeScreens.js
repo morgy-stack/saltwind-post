@@ -44,7 +44,7 @@ export class OfficeScreens {
     const { job } = result, place = findPlace(job.to), who = RECIPIENTS[job.to];
     const row = (label, value, detail) => `<li class="${value ? '' : 'none'}"><span>${label}<small>${detail}</small></span><b>+${value}</b></li>`;
     this.open('receipt', `<div class="sheet"><div class="postmark ${result.onTime ? '' : 'late'}">${result.onTime ? 'On time' : 'Late'}</div><h2>Delivered!</h2><p class="who"><b>${job.item}</b> to ${who.name} at ${place.name}</p><blockquote>“${who.line}”</blockquote>
-      <ul class="sums">${row('Delivery fee', result.fee, job.kind === 'fragile' ? `arrived ${Math.round(job.condition * 100)}% whole` : JOB_KINDS[job.kind].label)}${row('On-time bonus', result.bonus, `${formatClock(result.used)} of ${formatClock(job.seconds)}`)}${row('Speed tip', result.tip, 'time to spare')}</ul>
+      <ul class="sums">${row('Delivery fee', result.fee, job.kind === 'fragile' ? `arrived ${Math.round(job.condition * 100)}% whole` : JOB_KINDS[job.kind].label)}${row('On-time bonus', result.bonus, `${formatClock(result.used)} of ${formatClock(job.seconds)}`)}${row('Speed tip', result.tip, 'time to spare')}${result.walker ? row('Walker’s bonus', result.walker, 'no wheels used') : ''}</ul>
       <div class="total"><span>Purse ${coins}</span><b>+${result.total} coins</b></div>
       <div class="book-strip"><h3>Stamp book <b>${discovery.stamps}/${STAMP_TOTAL}</b></h3><div class="strip">${stampStrip()}</div></div>
       ${next ? `<button class="next" data-next><span><em>Next job</em><b>${next.item}</b> to ${findPlace(next.to).name}</span><strong>${next.pay} coins</strong><kbd>Enter</kbd></button>` : ''}<button class="close" data-close>Ride on <kbd>Esc</kbd></button></div>`);

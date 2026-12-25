@@ -52,7 +52,7 @@ export class Hud {
   }
 
   showPrompt(text) {
-    this.parts.prompt.hidden = !text;
+    this.parts.prompt.hidden = !text || this.toastLeft > 0;
     if (text && this.parts.prompt.dataset.text !== text) { this.parts.prompt.dataset.text = text; this.parts.prompt.innerHTML = text.replace(/\[(.+?)\]/g, '<kbd>$1</kbd>'); }
   }
 
@@ -94,6 +94,7 @@ export class Hud {
     pen.clearRect(0, 0, icon.width, icon.height);
     if (iconId) drawPlaceIcon(pen, iconId, icon.width / 2, icon.height / 2 + 6, icon.width * 0.84);
     this.parts.toast.hidden = false;
+    this.parts.prompt.hidden = true;
     this.toastLeft = seconds;
   }
 
