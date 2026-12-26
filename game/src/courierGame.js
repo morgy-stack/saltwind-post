@@ -6,6 +6,7 @@ import { DiscoveryLog, STAMP_TOTAL } from './discoveryLog.js';
 import { formatDistance } from './hud.js';
 import { RoutePlanner } from './routePlanner.js';
 import { RouteRibbon } from './routeRibbon.js';
+import { LandmarkTags } from './landmarkTags.js';
 import { TravelModes } from './travelModes.js';
 import { restoreRound, saveRound } from './saveState.js';
 import { SECONDS_PER_HOUR } from './gameSettings.js';
@@ -23,6 +24,7 @@ export class CourierGame {
     this.travel = new TravelModes(world);
     this.routeRibbon = new RouteRibbon(world.physics);
     world.scene.add(this.routeRibbon.group);
+    this.tags = new LandmarkTags(document.getElementById('tags'), world.ground);
     this.mode = 'title';
     this.preferShortcut = false;
     this.time = 0;
@@ -78,6 +80,7 @@ export class CourierGame {
   }
 
   nearbyPlace(reach = 9) {
+    if (this.travel.mode === 'kite') return null;
     const { x, z } = this.travel.position;
     return PLACES.find((place) => Math.hypot(place.stop.x - x, place.stop.z - z) < reach) ?? null;
   }
@@ -111,6 +114,7 @@ export class CourierGame {
   }
 
   kickUpDust(dt, dust) {
+    if (this.travel.mode === 'kite') return;
     const { travel } = this, { position, yaw, speed } = travel;
     if (travel.mode === 'foot') {
       if (!this.world.player.footfall) return;
@@ -127,7 +131,7 @@ export class CourierGame {
   }
 
   checkDiscovery() {
-    const found = this.discovery.lookAround(this.travel.position);
+    const found = this.discovery.lookAround(this.travel.position, this.travel.mode !== 'kite');
     if (!found) return;
     this.audio.discoveryChime();
     if (found.type === 'landmark') { this.jobs.coins += 15; this.hud.toast(`Landmark found: ${found.name}`, 'Fast travel unlocked. New stamp, +15 coins.', found.id, 6); }
@@ -137,7 +141,7 @@ export class CourierGame {
 
   checkArrival() {
     const job = this.jobs.jobFor(this.travel.position);
-    if (job && Math.abs(this.travel.speed) < 9) this.deliver(job);
+    if (job && this.travel.mode !== 'kite' && Math.abs(this.travel.speed) < 9) this.deliver(job);
   }
 
   deliver(job) {
@@ -226,12 +230,21 @@ export class CourierGame {
     if (this.mode === 'map' && controls.wasPressed('KeyR')) { this.swapRoute(); this.mapScreen.show(this.chartState()); }
     if (this.mode !== 'play') return;
     if (controls.wasPressed('KeyF') && this.travel.toggle()) this.audio.click();
+    if (controls.wasPressed('KeyG')) this.toggleKite();
     if (controls.wasPressed('KeyR')) this.swapRoute();
     if (controls.wasPressed('Tab')) { this.jobs.trackNext(); this.replan(); }
     if (controls.wasPressed('KeyH') && this.travel.mode === 'foot') this.whistle();
     if (controls.wasPressed('KeyB')) { this.mode = 'paper'; this.screens.showStampBook({ discovery: this.discovery, onClose: () => this.closePaper() }); }
     const place = this.nearbyPlace();
     if (place && controls.wasPressed('KeyT')) this.openPostBox(place);
+  }
+
+  toggleKite() {
+    if (this.travel.mode === 'kite') this.travel.foldKite();
+    else if (!this.travel.launchKite()) return;
+    this.audio.click();
+    if (this.travel.mode === 'kite' && !this.hasFlown) this.hud.toast('Letter kite open', 'W dives, S floats. Rings of rising air lift you.', null, 5);
+    this.hasFlown = true;
   }
 
   whistle() {
@@ -258,16 +271,19 @@ export class CourierGame {
     hud.showTask(jobs.current, this.route, jobs.active.length);
     hud.showPurse(jobs.coins, this.discovery.stamps);
     hud.showTravel(travel.mode, travel.speed, this.world.player.stamina, this.describeGround());
+    this.tags.update(this.cameraRig.camera, position, this.discovery, jobs.current?.to, Number(hud.root.style.zoom) || 1);
     hud.drawCompass(position, this.cameraRig.yaw, this.discovery, jobs.current?.to);
     hud.showPrompt(near ? `[T] Open post box${near && RECIPIENTS[near.id] ? `, say hello to ${RECIPIENTS[near.id].name}` : ''}` : vehicle ? `[F] ${vehicle === 'boat' ? 'Board the mail boat' : 'Ride the scooter'}` : '');
     this.minimap.draw(this.chartState());
   }
 
   describeGround() {
-    const { mode, position } = this.travel;
+    const { mode, position } = this.travel, { kite } = this.world;
+    if (mode === 'kite') return `${kite.inUpdraft ? 'Rising' : 'Gliding'}, ${Math.round(kite.height)} m up`;
     if (mode === 'boat') return this.world.boat.windHelp() > 1.05 ? 'Wind behind you' : this.world.boat.windHelp() < 0.85 ? 'Into the wind' : 'Wind abeam';
     if (this.world.bridges.heightAt(position.x, position.z) > position.y - 1.5) return 'Rope bridge';
     if (position.y < -0.3) return this.world.player.isSwimming ? 'Swimming' : 'Wading';
+    if (this.world.terrain.isPaved(position.x, position.z)) return 'Town square';
     const near = this.world.roads.nearestRoad(position.x, position.z);
     return near && near.distance < 5.2 ? 'Smooth road' : mode === 'scooter' ? 'Rough ground' : 'Open country';
   }

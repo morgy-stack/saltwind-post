@@ -1,7 +1,7 @@
 // Harbour Town and the outlying cottages: houses, market stalls, the quay, lamps, fences and post boxes.
 import * as THREE from '../vendor/three.module.min.js';
 import { HAMLETS, LANDMARKS } from './islandLayout.js';
-import { MeshKit } from './meshKit.js';
+import { MeshKit, glowSprite } from './meshKit.js';
 import { makeRandom } from './noiseField.js';
 
 const WALLS = ['#ffe9c7', '#ffd0a6', '#bfe6dd', '#f9f4e6', '#f7b9a0', '#cfe0f4'];
@@ -9,6 +9,7 @@ const ROOFS = ['#d9472f', '#2f7f98', '#e08a2c', '#8c4a6e', '#3a9a7a'];
 /** Walkable planks over the water: centre, half sizes and height. */
 export const DOCKS = [{ x: -40, z: 412, halfWidth: 3.2, halfDepth: 32, y: 2.4 }, { x: -24, z: 430, halfWidth: 14, halfDepth: 2.6, y: 2.4 }];
 
+const LAMPS = [[-47, 330], [-33, 330], [-46, 312], [-31, 300], [-47, 350], [-32, 346], [-45, 378], [-35, 378]];
 const TOWN_HOUSES = [
   [-84, 340, 1.5], [-78, 362, 0.9], [-58, 372, 0.2], [-14, 372, -0.3], [4, 354, -1], [-24, 306, 2.9],
   [2, 306, 3.4], [-88, 304, 1.2], [18, 344, -1.6], [-66, 292, 2.8], [30, 316, 3.3], [-12, 288, 3.6],
@@ -26,8 +27,20 @@ function addHouse(kit, x, y, z, turn, random, size = 1) {
   put('box', [1.7, 3, 0.3], roof, 0, 2.3, deep / 2 + 0.1);
   for (const side of [-1, 1]) {
     for (let floor = 0; floor < (tall > 6 ? 2 : 1); floor += 1) {
-      put('box', [1.5, 1.6, 0.3], '#ffe08a', side * wide * 0.3, 3 + floor * 2.8, deep / 2 + 0.1);
+      kit.lights.box(1.5, 1.6, 0.3, '#ffdc7a', x + side * wide * 0.3 * cos + (deep / 2 + 0.1) * sin, y + 3 + floor * 2.8, z - side * wide * 0.3 * sin + (deep / 2 + 0.1) * cos, { ry: turn });
       put('box', [1.9, 0.4, 0.7], '#ff8fa8', side * wide * 0.3, 2 + floor * 2.8, deep / 2 + 0.3);
+    }
+  }
+}
+
+/** Strings of coloured lanterns criss-crossing the square from lamp to lamp. */
+function hangLanterns(kit, lights, ground) {
+  for (const [a, b] of [[0, 1], [2, 1], [0, 5], [4, 5], [4, 6], [6, 7], [5, 7]]) {
+    const [ax, az] = LAMPS[a], [bx, bz] = LAMPS[b], ay = ground(ax, az) + 4.9, by = ground(bx, bz) + 4.9, count = Math.round(Math.hypot(bx - ax, bz - az) / 1.7);
+    for (let bulb = 1; bulb < count; bulb += 1) {
+      const t = bulb / count, x = ax + (bx - ax) * t, z = az + (bz - az) * t, y = ay + (by - ay) * t - Math.sin(t * Math.PI) * 1.1;
+      lights.ball(0.24, ['#ffd23f', '#ff7a4c', '#7fe0d0', '#ffffff'][bulb % 4], x, y - 0.25, z);
+      kit.box(0.05, 0.05, 1.75, '#4a3220', x, y + 0.1, z, { ry: Math.atan2(bx - ax, bz - az) });
     }
   }
 }
@@ -42,7 +55,8 @@ function addStall(kit, x, y, z, turn, stripe) {
 }
 
 function addLampPost(kit, x, y, z) {
-  kit.tube(0.14, 0.2, 4.6, 6, '#17304f', x, y + 2.3, z).box(0.8, 1, 0.8, '#ffe27a', x, y + 5, z).tube(0.1, 0.8, 0.6, 4, '#17304f', x, y + 5.8, z, { ry: Math.PI / 4 });
+  kit.lights.box(0.8, 1, 0.8, '#ffe27a', x, y + 5, z);
+  kit.tube(0.14, 0.2, 4.6, 6, '#17304f', x, y + 2.3, z).tube(0.1, 0.8, 0.6, 4, '#17304f', x, y + 5.8, z, { ry: Math.PI / 4 });
 }
 
 export function buildPostBox(kit, x, y, z) {
@@ -50,7 +64,7 @@ export function buildPostBox(kit, x, y, z) {
 }
 
 export function buildSettlements(ground) {
-  const kit = new MeshKit(), random = makeRandom(1234), obstacles = [];
+  const kit = new MeshKit(), lights = kit.lights = new MeshKit(), random = makeRandom(1234), obstacles = [];
   for (const [x, z, turn] of TOWN_HOUSES) { addHouse(kit, x, ground(x, z), z, turn, random); obstacles.push({ x, z, radius: 5.4 }); }
   for (const hamlet of HAMLETS) {
     const turn = Math.atan2(hamlet.stop.x - hamlet.x, hamlet.stop.z - hamlet.z);
@@ -63,12 +77,15 @@ export function buildSettlements(ground) {
     addStall(kit, x, ground(x, z), z, turn, stripe);
     obstacles.push({ x, z, radius: 2.6 });
   }
-  for (const [x, z] of [[-47, 330], [-33, 330], [-46, 312], [-31, 300], [-45, 378], [-35, 378]]) addLampPost(kit, x, ground(x, z), z);
+  for (const [x, z] of LAMPS) addLampPost(kit, x, ground(x, z), z);
   addQuay(kit);
   for (const place of [...LANDMARKS, ...HAMLETS]) buildPostBox(kit, place.stop.x + 2.4, ground(place.stop.x + 2.4, place.stop.z + 1), place.stop.z + 1);
-  const group = new THREE.Group();
-  group.add(kit.mesh());
-  return { group, obstacles };
+  hangLanterns(kit, lights, ground);
+  const group = new THREE.Group(), shine = new THREE.MeshBasicMaterial({ vertexColors: true }), glows = LAMPS.map(([x, z]) => { const glow = glowSprite('#ffb04a', 7, 0); glow.position.set(x, ground(x, z) + 5, z); return glow; });
+  group.add(kit.mesh(), lights.mesh({ shadow: false, material: shine }), ...glows);
+  /** Windows, lamps and lantern strings brighten as the sun goes down. */
+  const lightLamps = (dusk) => { shine.color.setScalar(0.82 + dusk * 0.5); for (const glow of glows) glow.material.opacity = dusk * 0.42; };
+  return { group, obstacles, lightLamps };
 }
 
 function addFarmyard(kit, ground, obstacles) {

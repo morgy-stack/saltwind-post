@@ -6,6 +6,8 @@ import { islandAt, naturalHeight } from './islandShapes.js';
 import { clamp, layeredNoise, mix, smoothstep, valueNoise } from './noiseField.js';
 
 const CHUNK_CELLS = 28;
+/** The paved market square in Harbour Town. */
+export const TOWN_SQUARE = { x: -40, z: 344, radius: 27 };
 const PALETTE = {
   harbour: ['#8fce4a', '#6fb83f', '#a9d95a'], ember: ['#a5c84e', '#86b042', '#c2cf5e'], gull: ['#a9cf6a', '#c58fd0', '#8fbd5c'],
   barley: ['#c9d44c', '#9cc944', '#e3d25a'], hollow: ['#3f9a4c', '#2f8446', '#5cb052'], kiln: ['#d8a65a', '#c98a4a', '#e6bd6c'],
@@ -40,6 +42,8 @@ export class WorldTerrain {
     return { x: dx / 4, z: dz / 4, steepness: Math.hypot(dx, dz) / 4 };
   }
 
+  isPaved(x, z) { return Math.hypot(x - TOWN_SQUARE.x, z - TOWN_SQUARE.z) < TOWN_SQUARE.radius; }
+
   /** The natural colour of the ground, shared by the 3D land and the painted map so the two always match. */
   colorAt(x, z, height, steepness, target) {
     const { island, inland } = islandAt(x, z);
@@ -48,6 +52,7 @@ export class WorldTerrain {
     if (height < 0.2) return target.set('#e8d39a').multiplyScalar(clamp(1 + height * 0.05, 0.4, 1));
     target.set(blotch > 0.62 ? patch : blotch < 0.3 ? light : main);
     if (island.id === 'barley' && height > 5) tintFields(target, x, z);
+    if (this.isPaved(x, z)) target.set(['#e9d3a8', '#dcc094', '#f1dfba'][Math.floor(valueNoise(x * 0.9, z * 0.9) * 3)]);
     const crater = Math.hypot(x - VOLCANO.x, z - VOLCANO.z);
     if (crater < VOLCANO.radius) {
       const up = smoothstep(15, 55, height + (blotch - 0.5) * 22);

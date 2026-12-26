@@ -25,6 +25,10 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 .task .condition { color: #c4301a; margin-top: 2px; }
 .task.empty .figures, .task.empty .bar { display: none; }
 .compass { position: absolute; left: 50%; top: 14px; width: 520px; height: 65px; margin-left: -118px; border-radius: 14px; background: linear-gradient(90deg, transparent, rgba(23, 48, 79, .62) 18%, rgba(23, 48, 79, .62) 82%, transparent); }
+#tags div { position: absolute; transform: translate(-50%, -100%); padding: 3px 11px 4px; border-radius: 10px; background: rgba(23, 48, 79, .82); color: #fff; font-size: 17px; line-height: 1.1; font-weight: 900; text-align: center; white-space: nowrap; }
+#tags div::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: rgba(23, 48, 79, .82); }
+#tags span { display: block; font-size: 14px; opacity: .92; }
+#tags .goal { background: #d3135f; } #tags .goal::after { border-top-color: #d3135f; }
 .purse { position: absolute; right: 22px; top: 20px; display: grid; gap: 9px; justify-items: end; }
 .purse div { display: flex; align-items: center; gap: 10px; background: var(--navy); color: #fff; padding: 5px 17px 5px 8px; border-radius: 40px; font-size: 27px; font-weight: 900; box-shadow: var(--shade); }
 .coin { width: 34px; height: 34px; border-radius: 50%; background: var(--gold); border: 5px solid #f09a1c; }
@@ -84,6 +88,7 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 .k-path { background: repeating-linear-gradient(90deg, #7a4422 0 5px, transparent 5px 9px); }
 .k-bridge { background: repeating-linear-gradient(90deg, #7a4422 0 3px, #ffe3b0 3px 7px); }
 .k-shoal { background: repeating-linear-gradient(90deg, #49c3d2 0 5px, #fff 5px 9px); }
+.k-air { background: none; border: 3px solid var(--navy); height: 16px !important; width: 16px !important; margin: 0 5px; border-radius: 50% !important; }
 .k-fog { background: #cfe3ec; height: 17px !important; border-radius: 9px !important; }
 .tip { font-size: 15px; }
 

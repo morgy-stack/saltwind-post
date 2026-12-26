@@ -30,11 +30,11 @@ export class DiscoveryLog {
   }
 
   /** Look around: lifts the cloud nearby and returns anything found for the first time. */
-  lookAround(position) {
+  lookAround(position, isWithinReach = true) {
     this.revealAround(position.x, position.z, 78);
     const landmark = PLACES.find((place) => !this.found.has(place.id) && Math.hypot(place.stop.x - position.x, place.stop.z - position.z) < (place.sight ?? (place.id === 'ember' ? 24 : 45)));
     if (landmark) { this.markFound(landmark.id); return { ...landmark, type: HAMLETS.includes(landmark) ? 'address' : 'landmark' }; }
-    const stone = STAMP_STONES.find((entry) => !this.found.has(entry.id) && Math.hypot(entry.x - position.x, entry.z - position.z) < 4.5);
+    const stone = STAMP_STONES.find((entry) => !this.found.has(entry.id) && Math.hypot(entry.x - position.x, entry.z - position.z) < 4.5 && isWithinReach);
     if (stone) { this.markFound(stone.id); return { ...stone, type: 'stone' }; }
     return null;
   }

@@ -79,6 +79,16 @@ export function poseRiding(person, time, speed, steer) {
   flutterScarf(person, time, 0.45 + speed);
 }
 
+/** Hanging from the kite's handles, legs trailing in the wind. */
+export function poseGliding(person, time, steer) {
+  person.arms[0].rotation.set(0, 0, -2.72);
+  person.arms[1].rotation.set(0, 0, 2.72);
+  person.legs.forEach((leg, side) => { leg.rotation.x = 0.62 + Math.sin(time * 2.6 + side * 2) * 0.16; });
+  person.hips.rotation.set(0.42, 0, steer * 0.2);
+  person.head.rotation.set(-0.3, -steer * 0.3, 0);
+  flutterScarf(person, time, 1.1);
+}
+
 export function poseWaving(person, time) {
   person.arms[1].rotation.set(0, 0, 2.5 + Math.sin(time * 7) * 0.35);
 }

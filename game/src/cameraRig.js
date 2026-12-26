@@ -2,7 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { clamp, ease, turnToward } from './noiseField.js';
 
-const FRAMING = { foot: { distance: 8.6, height: 2.5, fov: 56 }, scooter: { distance: 10.4, height: 3, fov: 58 }, boat: { distance: 16, height: 4.6, fov: 58 } };
+const FRAMING = { foot: { distance: 8.6, height: 2.5, fov: 56 }, scooter: { distance: 10.4, height: 3, fov: 58 }, boat: { distance: 16, height: 4.6, fov: 58 }, kite: { distance: 15, height: 3.4, fov: 64 } };
 
 export class CameraRig {
   constructor(physics) {

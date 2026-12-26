@@ -65,7 +65,7 @@ export class ScooterVehicle {
   update(dt, controls, time) {
     const { forward, side } = controls.moveAxes();
     const near = this.physics.roads.nearestRoad(this.position.x, this.position.z);
-    this.onRoad = Boolean(near && near.distance < 5.2);
+    this.onRoad = Boolean(near && near.distance < 5.2) || this.physics.terrain.isPaved(this.position.x, this.position.z);
     const slope = this.physics.terrain.slopeAt(this.position.x, this.position.z), dirX = Math.sin(this.yaw), dirZ = Math.cos(this.yaw);
     const climb = slope.x * dirX + slope.z * dirZ;
     const topSpeed = (this.onRoad ? SCOOTER.topSpeed * this.boost : SCOOTER.offRoadSpeed) * clamp(1 - climb * 0.7, 0.25, 1.25);

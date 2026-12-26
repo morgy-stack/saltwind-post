@@ -1,5 +1,5 @@
-// Getting about: on foot, on the scooter or in the boat, and everything about changing between them.
-import { poseRiding } from './personModel.js';
+// Getting about: on foot, on the scooter, in the boat or under the letter kite, and everything about changing between them.
+import { poseGliding, poseRiding } from './personModel.js';
 
 const REACH = 5.5;
 
@@ -9,7 +9,7 @@ export class TravelModes {
     this.mode = 'foot';
   }
 
-  get vehicle() { return this.mode === 'scooter' ? this.world.scooter : this.mode === 'boat' ? this.world.boat : null; }
+  get vehicle() { return this.mode === 'scooter' ? this.world.scooter : this.mode === 'boat' ? this.world.boat : this.mode === 'kite' ? this.world.kite : null; }
   get position() { return this.vehicle?.position ?? this.world.player.position; }
   get yaw() { return this.vehicle?.yaw ?? this.world.player.yaw; }
   get speed() { return this.vehicle?.speed ?? this.world.player.speed; }
@@ -29,6 +29,33 @@ export class TravelModes {
     poseRiding(player.person, 0, 0, 0);
   }
 
+  /** Open the letter kite: a running leap from a cliff, or a hop into rising air. */
+  launchKite() {
+    const { player, kite } = this.world;
+    if (this.mode !== 'foot' || player.isSwimming) return false;
+    kite.launch(player.position, player.yaw, player.speed);
+    this.mode = 'kite';
+    kite.mesh.add(player.mesh);
+    player.mesh.position.set(0, 0, 0);
+    player.mesh.rotation.set(0, 0, 0);
+    poseGliding(player.person, 0, 0);
+    return true;
+  }
+
+  /** Let go of the kite; high up, Wren simply drops. */
+  foldKite() {
+    const { player, kite, scene } = this.world, { yaw, speed } = kite;
+    this.mode = 'foot';
+    scene.add(player.mesh);
+    player.position.copy(kite.position);
+    player.velocity.set(Math.sin(yaw) * speed * 0.5, 0, Math.cos(yaw) * speed * 0.5);
+    player.yaw = yaw;
+    player.onGround = false;
+    kite.fold();
+    player.syncMesh(0);
+    return true;
+  }
+
   /** Step off to the side; from a boat, only where there is something to stand on. */
   leave() {
     const { player, physics, scene } = this.world, { x, z, y } = this.position, yaw = this.yaw;
@@ -46,6 +73,7 @@ export class TravelModes {
   }
 
   toggle() {
+    if (this.mode === 'kite') return this.foldKite();
     if (this.mode !== 'foot') return this.leave();
     const near = this.nearbyVehicle();
     if (near) this.board(near);
@@ -62,7 +90,7 @@ export class TravelModes {
   }
 
   jumpTo(x, z, yaw) {
-    if (this.mode !== 'foot') { const { scene, player } = this.world; this.mode = 'foot'; scene.add(player.mesh); }
+    if (this.mode !== 'foot') { const { scene, player } = this.world; this.mode = 'foot'; this.world.kite.fold(); scene.add(player.mesh); }
     this.world.player.placeAt(x, z, yaw);
     this.callScooter();
   }
@@ -72,6 +100,11 @@ export class TravelModes {
     if (this.mode === 'foot') { player.update(dt, controls, cameraYaw, time); return; }
     this.vehicle.update(dt, controls, time);
     player.position.copy(this.vehicle.position);
+    if (this.mode === 'kite') {
+      poseGliding(player.person, time, this.vehicle.steer);
+      if (this.vehicle.landed) this.foldKite();
+      return;
+    }
     poseRiding(player.person, time, Math.min(1, Math.abs(this.speed) / 20), this.vehicle.steer);
   }
 }

@@ -1,6 +1,6 @@
 [
-  { "name": "1-cover.jpg", "query": "?shot=cover" },
+  { "name": "1-cover.jpg", "query": "?shot=glide" },
   { "name": "2-map.jpg", "query": "?shot=map" },
-  { "name": "3-foot.jpg", "query": "?shot=foot" },
+  { "name": "3-town.jpg", "query": "?shot=town" },
   { "name": "4-deliver.jpg", "query": "?shot=deliver" }
 ]

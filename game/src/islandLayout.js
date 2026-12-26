@@ -12,12 +12,12 @@ export const ISLANDS = [
 export const VOLCANO = { x: 25, z: -40, radius: 108, height: 122, craterRadius: 17 };
 
 export const LANDMARKS = [
-  { id: 'post', name: 'Saltwind Post Office', short: 'Post Office', x: -62, z: 318, facing: 0.5, color: '#f0482e', stop: { x: -52, z: 326 } },
-  { id: 'lighthouse', name: 'Gullwatch Lighthouse', short: 'Gullwatch', x: -170, z: -396, facing: 0, color: '#e23b3b', stop: { x: -158, z: -380 }, lookUp: 9 },
-  { id: 'windmill', name: 'The Brass Windmill', short: 'Brass Windmill', x: 290, z: -178, facing: -0.68, color: '#d79a24', stop: { x: 285, z: -146 }, lookUp: 9.5 },
-  { id: 'arch', name: 'Old Kiln Arch', short: 'Kiln Arch', x: 236, z: 174, facing: 0, color: '#c8603a', stop: { x: 222, z: 170 } },
-  { id: 'oak', name: 'The Hollow Oak', short: 'Hollow Oak', x: -350, z: -22, facing: 0, color: '#3f8f3a', stop: { x: -334, z: -14 }, sight: 155, lookUp: 9 },
-  { id: 'ember', name: 'Ember Peak', short: 'Ember Peak', x: 25, z: -40, facing: 0, color: '#8d3f58', stop: { x: 46, z: -26 } },
+  { id: 'post', name: 'Saltwind Post Office', short: 'Post Office', x: -62, z: 318, facing: 0.5, color: '#f0482e', crown: 27, stop: { x: -52, z: 326 } },
+  { id: 'lighthouse', name: 'Gullwatch Lighthouse', short: 'Gullwatch', x: -170, z: -396, facing: 0, color: '#e23b3b', crown: 98, stop: { x: -158, z: -380 }, lookUp: 9 },
+  { id: 'windmill', name: 'The Brass Windmill', short: 'Brass Windmill', x: 290, z: -178, facing: -0.68, color: '#d79a24', crown: 62, stop: { x: 285, z: -146 }, lookUp: 9.5 },
+  { id: 'arch', name: 'Old Kiln Arch', short: 'Kiln Arch', x: 236, z: 174, facing: 0, color: '#c8603a', crown: 53, stop: { x: 222, z: 170 } },
+  { id: 'oak', name: 'The Hollow Oak', short: 'Hollow Oak', x: -350, z: -22, facing: 0, color: '#3f8f3a', crown: 60, stop: { x: -334, z: -14 }, sight: 155, lookUp: 9 },
+  { id: 'ember', name: 'Ember Peak', short: 'Ember Peak', x: 25, z: -40, facing: 0, color: '#8d3f58', crown: 16, stop: { x: 46, z: -26 } },
 ];
 
 /** Smaller addresses that also send and receive post. */
@@ -78,6 +78,12 @@ export const STAMP_STONES = [
   { id: 'southcliff', name: 'Whale Lookout', x: -138, z: 352 }, { id: 'westwood', name: 'Fern Hollow', x: -424, z: 22 },
   { id: 'galehead', name: 'Gale Edge', x: -92, z: -388 }, { id: 'ashcove', name: 'Ash Cove', x: 98, z: -176 },
   { id: 'sandbar', name: 'Middle Shoal', x: -258, z: 166 }, { id: 'barleytop', name: 'Barley Top', x: 330, z: -240 },
+];
+
+/** Columns of rising air for the letter kite. */
+export const UPDRAFTS = [
+  { x: 25, z: -40, radius: 30, strength: 13 }, { x: -92, z: 262, radius: 22, strength: 10 }, { x: 78, z: 268, radius: 20, strength: 10 }, { x: -112, z: -360, radius: 22, strength: 10 },
+  { x: 366, z: -190, radius: 24, strength: 10 }, { x: -392, z: 40, radius: 22, strength: 10 }, { x: 268, z: 190, radius: 18, strength: 10 },
 ];
 
 export const PLACES = [...LANDMARKS, ...HAMLETS];

@@ -11,6 +11,7 @@
 <canvas id="world" aria-label="Saltwind Post: an open world delivery game. Walk, ride or sail between the islands and deliver the post."></canvas>
 
 <div id="hud" hidden>
+  <div id="tags"></div>
   <section class="task" data-hud="task">
     <div class="flap"></div>
     <em data-hud="taskKind"></em><h2 data-hud="taskItem"></h2><p data-hud="taskTo"></p>
@@ -31,14 +32,14 @@
 <div id="paper" class="screen" hidden></div>
 
 <div id="pause" class="screen" hidden><div class="sheet"><h2>Paused</h2>
-  <dl class="keys"><dt>W A S D</dt><dd>Walk, ride, sail</dd><dt>Shift</dt><dd>Sprint</dd><dt>Space</dt><dd>Jump or brake</dd><dt>Drag, Q E</dt><dd>Look around</dd><dt>F</dt><dd>Scooter or boat</dd><dt>H</dt><dd>Whistle for the scooter</dd><dt>T</dt><dd>Post box: jobs, upgrades</dd><dt>R</dt><dd>Swap road and shortcut</dd><dt>M</dt><dd>Map, fast travel</dd><dt>B</dt><dd>Stamp book</dd><dt>Tab</dt><dd>Next parcel</dd><dt>N</dt><dd>Sound</dd></dl>
+  <dl class="keys"><dt>W A S D</dt><dd>Walk, ride, sail</dd><dt>Shift</dt><dd>Sprint</dd><dt>Space</dt><dd>Jump or brake</dd><dt>Drag, Q E</dt><dd>Look around</dd><dt>F</dt><dd>Scooter or boat</dd><dt>G</dt><dd>Letter kite: glide, W dives, S floats</dd><dt>H</dt><dd>Whistle for the scooter</dd><dt>T</dt><dd>Post box: jobs, upgrades</dd><dt>R</dt><dd>Swap road and shortcut</dd><dt>M</dt><dd>Map, fast travel</dd><dt>B</dt><dd>Stamp book</dd><dt>Tab</dt><dd>Next parcel</dd><dt>N</dt><dd>Sound</dd></dl>
   <button id="resume" class="next">Back to the round <kbd>Esc</kbd></button></div></div>
 
 <div id="title" class="screen">
   <h1><span>Saltwind</span><span>Post</span></h1>
   <p>Six islands. One scooter. Everyone is waiting for a letter.</p>
   <button id="continue" hidden>Carry on</button><button id="start">New round</button>
-  <footer><span><kbd>W A S D</kbd> move</span><span><kbd>Shift</kbd> sprint</span><span><kbd>F</kbd> ride</span><span><kbd>M</kbd> map</span><span><kbd>R</kbd> swap route</span><span><kbd>Drag</kbd> look</span></footer>
+  <footer><span><kbd>W A S D</kbd> move</span><span><kbd>Shift</kbd> sprint</span><span><kbd>F</kbd> ride</span><span><kbd>G</kbd> kite</span><span><kbd>M</kbd> map</span><span><kbd>R</kbd> swap route</span><span><kbd>Drag</kbd> look</span></footer>
 </div>
 <div id="loading">Raising the islands</div>
 <script type="module" src="./src/main.js"></script>

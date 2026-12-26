@@ -1,5 +1,5 @@
 // The full-screen chart (M): the isles, your round, both route options, a legend and fast travel.
-import { HAMLETS, ISLANDS, LANDMARKS, PLACES, STAMP_STONES, findPlace } from './islandLayout.js';
+import { HAMLETS, ISLANDS, LANDMARKS, PLACES, STAMP_STONES, UPDRAFTS, findPlace } from './islandLayout.js';
 import { drawLabel } from './mapPainter.js';
 import { STAMP_TOTAL } from './discoveryLog.js';
 import { formatClock, formatDistance } from './hud.js';
@@ -35,6 +35,7 @@ export class MapScreen {
     const pen = this.canvas.getContext('2d'), { width, height } = this.canvas, unit = Math.min(width / 1000, height / 935);
     this.at = this.painter.draw(pen, { width, height, cx: CENTRE.x, cz: CENTRE.z, scale: unit, fog: discovery, route, alternative, lineScale: unit * 1.25 });
     drawGrid(pen, width, height, unit * 100);
+    for (const column of UPDRAFTS) if (column.x !== 25 && discovery.isExplored(column.x, column.z)) drawUpdraft(pen, ...this.at(column.x, column.z), 15 * unit);
     this.painter.drawPlaces(pen, this.at, discovery, { size: 74 * unit, labels: 21 * unit });
     for (const island of ISLANDS) {
       if (!discovery.isExplored(island.x, island.z)) continue;
@@ -49,7 +50,7 @@ export class MapScreen {
 
   /** A little time tag riding on the middle of each route. */
   tagRoute(pen, plan, unit) {
-    const middle = plan.points[Math.floor(plan.points.length * 0.62)], [x, y] = this.at(middle.x, middle.z), text = `${plan.mode === 'road' ? 'Road' : 'Foot'} ${formatClock(plan.seconds)}`;
+    const middle = plan.points[Math.floor(plan.points.length * (plan.mode === 'road' ? 0.8 : 0.62))], [x, y] = this.at(middle.x, middle.z), text = `${plan.mode === 'road' ? 'Road' : 'Foot'} ${formatClock(plan.seconds)}`;
     pen.font = `900 ${19 * unit}px "Trebuchet MS", sans-serif`;
     const wide = pen.measureText(text).width + 22 * unit;
     pen.fillStyle = plan.mode === 'road' ? '#d3135f' : '#17304f';
@@ -64,7 +65,7 @@ export class MapScreen {
     this.panel.innerHTML = `<h1>Saltwind Isles</h1>
       ${job ? `<div class="map-task"><em>Deliver</em><b>${job.item}</b><span>to ${job.recipient}, ${findPlace(job.to).name}</span></div>${option(route, true)}${option(alternative, false)}<p class="tip"><kbd>R</kbd> swap route</p>` : '<div class="map-task"><em>No parcel yet</em><b>Find a red post box</b><span>They stand at every landmark.</span></div>'}
       <div class="tallies"><div><b>${found}/${LANDMARKS.length}</b>landmarks</div><div><b>${stones}/${STAMP_STONES.length}</b>stones</div><div><b>${coins}</b>coins</div></div>
-      <ul class="legend"><li><i class="k-you"></i>You</li><li><i class="k-road"></i>Road</li><li><i class="k-path"></i>Foot path</li><li><i class="k-bridge"></i>Rope bridge</li><li><i class="k-shoal"></i>Shoal (wade)</li><li><i class="k-fog"></i>Unexplored</li></ul>
+      <ul class="legend"><li><i class="k-you"></i>You</li><li><i class="k-road"></i>Road</li><li><i class="k-path"></i>Foot path</li><li><i class="k-bridge"></i>Rope bridge</li><li><i class="k-shoal"></i>Shoal (wade)</li><li><i class="k-fog"></i>Unexplored</li><li><i class="k-air"></i>Updraft (kite)</li></ul>
       <p class="tip">Click a found landmark to travel there. <kbd>M</kbd> close</p>`;
     this.panel.dataset.stamps = `${discovery.stamps}/${STAMP_TOTAL}/${HAMLETS.length}`;
   }
@@ -75,6 +76,16 @@ function drawGrid(pen, width, height, step) {
   for (let x = (width / 2) % step; x < width; x += step) { pen.moveTo(x, 0); pen.lineTo(x, height); }
   for (let y = (height / 2) % step; y < height; y += step) { pen.moveTo(0, y); pen.lineTo(width, y); }
   pen.stroke();
+}
+
+function drawUpdraft(pen, x, y, size) {
+  pen.strokeStyle = '#17304f'; pen.lineWidth = size * 0.5;
+  for (const pass of [0, 1]) {
+    pen.beginPath();
+    for (let turn = 0; turn < 14; turn += 0.3) pen.lineTo(x + Math.cos(turn) * turn * size * 0.075, y + Math.sin(turn) * turn * size * 0.06);
+    pen.stroke();
+    if (!pass) { pen.strokeStyle = '#ffffff'; pen.lineWidth = size * 0.22; }
+  }
 }
 
 function drawCompassRose(pen, x, y, size) {

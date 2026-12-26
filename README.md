@@ -10,7 +10,8 @@ A cosy open world delivery game for the browser. You are Wren Alder, the new cou
 joined by causeways, rope bridges and a wading shoal. Collect letters at the red post boxes, choose a way across, and
 deliver before the clock runs out.
 
-- **Travel** on foot, on a three-wheeled post scooter, or in the mail boat.
+- **Travel** on foot, on a three-wheeled post scooter, in the mail boat, or hanging from the letter kite:
+  leap from a height or hop into an updraft, then dive, float and circle your way across.
 - **Choose a route.** The road suits the scooter and fragile parcels. The foot shortcut crosses bridges, cliffs and the
   shoal, and leaving the scooter behind for a whole trip earns a walker's bonus.
 - **Discover** six great landmarks, five addresses and ten hidden stamp stones. Finds lift the cloud from the map, fill
@@ -29,6 +30,7 @@ Needs Node 22: `node serve.ts`, then open http://localhost:8080. Nothing is load
 | Drag, Q E | look around | B | stamp book |
 | F | scooter or boat | Tab | next parcel |
 | H | whistle for the scooter | N | sound |
+| G | open or fold the letter kite | P, Esc | pause |
 
 ## Working on it
 

@@ -11,7 +11,7 @@ export function formatClock(seconds) {
   return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
 }
 
-const TRAVEL_NAMES = { foot: 'On foot', scooter: 'Post scooter', boat: 'Mail boat' };
+const TRAVEL_NAMES = { foot: 'On foot', scooter: 'Post scooter', boat: 'Mail boat', kite: 'Letter kite' };
 
 export class Hud {
   constructor(root) {
@@ -34,7 +34,7 @@ export class Hud {
     this.write('taskClock', job ? (job.remaining > 0 ? formatClock(job.remaining) : 'Late') : '');
     this.parts.taskClock.classList.toggle('hurry', Boolean(job && job.remaining < 25));
     this.parts.taskBar.style.width = job ? `${Math.max(0, (job.remaining / job.seconds) * 100)}%` : '0';
-    this.write('taskRoute', job && route ? `${route.name}: ${route.via}` : '');
+    this.write('taskRoute', job && route ? `${route.name}: ${route.via || 'just ahead'}` : '');
     this.write('taskCondition', job?.kind === 'fragile' ? `Condition ${Math.round(job.condition * 100)}%` : '');
   }
 
@@ -72,8 +72,8 @@ export class Hud {
     });
     for (const landmark of [...LANDMARKS].sort((a, b) => (a.id === goalId) - (b.id === goalId))) {
       const dx = landmark.x - position.x, dz = landmark.z - position.z, x = place(Math.atan2(dx, dz)), away = Math.hypot(dx, dz);
-      if (x === null || away < 25) continue;
       const isGoal = landmark.id === goalId;
+      if (x === null || away < (isGoal ? 25 : 90)) continue;
       if (isGoal) { pen.fillStyle = INK.route; pen.beginPath(); pen.arc(x, 68, 35, 0, 7); pen.fill(); }
       pen.globalAlpha = discovery.isFound(landmark.id) || isGoal ? 1 : 0.75;
       drawPlaceIcon(pen, landmark.id, x, 68, 54);

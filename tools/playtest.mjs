@@ -98,6 +98,24 @@ await Promise.all([
     await page.setViewportSize({ width: 960, height: 540 });
     if (process.env.PLAYTEST_SHOTS) { await page.evaluate(() => saltwind.hud.toast('Good morning, Wren!', 'Mira needs her seeds. Follow the pink route.', 'windmill', 60)); await page.waitForTimeout(900); await page.screenshot({ path: `${process.env.PLAYTEST_SHOTS}/small.png` }); }
   }),
+  play('letter kite', async (page) => {
+    await page.evaluate(() => { const g = saltwind; g.jobs.active = [g.jobs.createJob('ember', 'windmill', 'standard')]; stand({ x: -92, z: 262 }); });
+    await press(page, 'g', () => window.saltwind.travel.mode === 'kite');
+    const flight = await page.evaluate(() => {
+      const g = saltwind, run = (seconds, act) => { for (let t = 0; t < seconds && g.travel.mode === 'kite'; t += 1 / 30) { act(); g.update(1 / 30); g.controls.endFrame(); } };
+      let top = 0;
+      hold('KeyA', true); hold('KeyS', true); run(25, () => { top = Math.max(top, g.world.kite.height); }); hold('KeyA', false); hold('KeyS', false);
+      const from = { ...g.travel.position };
+      const early = g.mode;
+      run(90, () => { const { position, yaw } = g.travel, want = Math.atan2(285 - position.x, -146 - position.z), gap = Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw)); hold('KeyA', gap > 0.05); hold('KeyD', gap < -0.05); hold('KeyW', Math.hypot(285 - position.x, -146 - position.z) < 180); });
+      hold('KeyW', false); hold('KeyA', false); hold('KeyD', false);
+      return { top: Math.round(top), early, far: Math.round(Math.hypot(g.travel.position.x - from.x, g.travel.position.z - from.z)), mode: g.travel.mode, scene: g.world.player.mesh.parent === g.world.scene };
+    });
+    check('updraft lifts the kite', flight.top > 60, JSON.stringify(flight));
+    check('kite glides far, lands and hands control back', flight.far > 250 && flight.mode === 'foot' && flight.scene);
+    const drop = await page.evaluate(() => { const g = saltwind; g.travel.launchKite(); for (let i = 0; i < 20; i += 1) g.update(1 / 30); const jobs = g.jobs.active.length; g.travel.toggle(); const falling = g.travel.mode; for (let i = 0; i < 90; i += 1) g.update(1 / 30); return { jobs, falling, ground: g.world.player.onGround || g.world.player.isSwimming }; });
+    check('folding in mid-air drops Wren safely', drop.falling === 'foot' && drop.ground, JSON.stringify(drop));
+  }),
   play('screens and boat', async (page) => {
     await press(page, 'm', () => window.saltwind.mode === 'map');
     check('map opens', await page.locator('.map-panel h1').isVisible());

@@ -1,4 +1,5 @@
-// Reproducible scenes behind ?shot=cover|map|foot|deliver: each one sets up the real game at a fixed moment.
+// Reproducible scenes behind ?shot=glide|map|town|deliver|cover|foot: each one sets up the real game at a fixed moment.
+import { poseGliding } from './personModel.js';
 import { DiscoveryLog } from './discoveryLog.js';
 
 const SHOT_TIME = 41.3;
@@ -47,7 +48,34 @@ function aimCamera(game, { yaw, pitch, distance, height, fov, focus = game.trave
   rig.place(height);
 }
 
+function flyAt(game, x, y, z, yaw, steer) {
+  const { player, kite } = game.world;
+  player.position.set(x, y - 1.6, z);
+  player.yaw = yaw;
+  game.travel.launchKite();
+  Object.assign(kite, { speed: 16.4, steer });
+  kite.syncMesh(SHOT_TIME);
+  player.position.copy(kite.position);
+  poseGliding(player.person, SHOT_TIME, steer);
+}
+
 const SCENES = {
+  glide(game) {
+    beginAt(game, { hour: 16.3, found: FOUND_SO_FAR, coins: 185 });
+    trackJob(game, 'post', 'windmill', 'standard', 0.72);
+    flyAt(game, -56, 74, 392, 2.8, 0.3);
+    game.replan();
+    const { x, y, z } = game.travel.position;
+    aimCamera(game, { yaw: 2.95, pitch: 0.15, distance: 12.3, height: 2.1, fov: 66, focus: { x: x - 8, y, z: z - 1.6 } });
+  },
+  town(game) {
+    beginAt(game, { hour: 18.35, found: FOUND_SO_FAR, coins: 185 });
+    trackJob(game, 'post', 'lighthouse', 'express', 0.93);
+    rideAt(game, -38.5, 356, 3.02, 9, 0.1);
+    game.replan();
+    const { x, y, z } = game.travel.position;
+    aimCamera(game, { yaw: 3.3, pitch: 0.13, distance: 8, height: 2.7, fov: 64, focus: { x: x + 0.6, y, z } });
+  },
   cover(game) {
     beginAt(game, { hour: 16.3, found: FOUND_SO_FAR, coins: 185 });
     trackJob(game, 'post', 'windmill', 'standard', 0.72);

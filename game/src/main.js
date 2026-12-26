@@ -93,7 +93,7 @@ function runLoop(renderer, game) {
 function boot() {
   const shot = new URLSearchParams(location.search).get('shot'), renderer = createRenderer(), game = createGame({ silent: Boolean(shot) });
   fitWindow(renderer, game);
-  addEventListener('resize', () => { fitWindow(renderer, game); if (game.mode === 'map') game.mapScreen.show(game.chartState()); if (shot) drawFrame(renderer, game, 0); });
+  addEventListener('resize', () => { fitWindow(renderer, game); if (game.mode === 'play') game.refreshHud(); if (game.mode === 'map') game.mapScreen.show(game.chartState()); if (shot) drawFrame(renderer, game, 0); });
   element('loading').remove();
   window.saltwind = game;
   if (shot) {
