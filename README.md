@@ -1,5 +1,11 @@
 # Saltwind Post
 
+[![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/morgy-stack/saltwind-post/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/morgy-stack/saltwind-post/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+
+An entry in make.fun's [Make the best open world game](https://make.fun/bounty/best-open-world-game-20261224-0000) bounty.
+
 A cosy open world delivery game for the browser. You are Wren Alder, the new courier of the Saltwind Isles: six islands
 joined by causeways, rope bridges and a wading shoal. Collect letters at the red post boxes, choose a way across, and
 deliver before the clock runs out.
